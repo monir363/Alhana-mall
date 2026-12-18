@@ -200,12 +200,12 @@
                 const callbacks = {
                   onReadyForServerApproval: (id) => {
                     statusEl.textContent = "Approving...";
-                    postJson("/."/api/payments/approve", { paymentId: id, accessToken: auth.accessToken })
+                    postJson(api/payments/approve", { paymentId: id, accessToken: auth.accessToken })
                       .then(res => statusEl.textContent = res.ok ? "Approved" : "Approve failed");
                   },
                   onReadyForServerCompletion: (id, txid) => {
                     statusEl.textContent = "Completing...";
-                    postJson("/."/api/payments/complete"", { paymentId: id, txid, accessToken: auth.accessToken })
+                    postJson(api/payments/complete"", { paymentId: id, txid, accessToken: auth.accessToken })
                       .then(res => statusEl.textContent = res.ok ? "Done! Thank you." : "Complete failed");
                   },
                   onCancel: () => statusEl.textContent = "Cancelled",
