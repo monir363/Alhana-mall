@@ -7,7 +7,8 @@ export default async function handler(req, res) {
 
     const endpoint = txid ? 'complete' : 'cancel';
     const body = txid ? JSON.stringify({ txid }) : undefined;
-    const url = "https://minepi.com" + paymentId + "/" + endpoint;
+    const url = ["https:/", "api." + "minepi.com", "v2", "payments", paymentId, endpoint].join("/");
+
 
     const response = await fetch(url, {
       method: 'POST',
