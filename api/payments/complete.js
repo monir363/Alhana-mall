@@ -1,7 +1,8 @@
 export default async function handler(req, res) {
   try {
     const { paymentId, txid } = req.body;
-    const url = "https://minepi.com" + paymentId + "/complete";
+    
+const url = ["https:/", "api." + "minepi.com", "v2", "payments", paymentId, "complete"].join("/");
 
     const response = await fetch(url, {
       method: 'POST',
