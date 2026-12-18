@@ -1,11 +1,13 @@
+
 export default async function handler(req, res) {
   try {
     const { paymentId } = req.body;
+    const url = "https://minepi.com" + paymentId + "/approve";
 
-    const response = await fetch(`https://minepi.com{paymentId}/approve`, {
+    const response = await fetch(url, {
       method: 'POST',
       headers: {
-        Authorization: `Key ${process.env.PI_API_KEY}`,
+        Authorization: "Key " + process.env.PI_API_KEY,
         'Content-Type': 'application/json',
       },
     });
