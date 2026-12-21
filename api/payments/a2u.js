@@ -1,4 +1,5 @@
-const PiNetwork = require('pi-backend');
+
+import PiNetwork from 'pi-backend';
 
 export default async function handler(req, res) {
   if (req.method !== 'POST') {
@@ -11,7 +12,14 @@ export default async function handler(req, res) {
   }
 
   try {
-    const pi = new PiNetwork(process.env.PI_API_KEY, process.env.PI_WALLET_SEED);
+    // التحقق من وجود المفاتيح في إعدادات السيرفر
+    if (!process.env.PI_API_KEY || !process.env.PI_WALLET_SEED) {
+      throw new Error('Missing PI_API_KEY or PI_WALLET_SEED in environment variables');
+    }
+
+    // استدعاء الكلاس بشكل صحيح سواء كان عبر default أو مباشرة
+    const PiClient = PiNetwork.default || PiNetwork;
+    const pi = new PiClient(process.env.PI_API_KEY, process.env.PI_WALLET_SEED);
 
     const paymentData = {
       amount: 0.1,
