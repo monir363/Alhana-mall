@@ -216,7 +216,30 @@
               } catch (e) {
                 statusEl.textContent = "Failed: " + e.message;
               }
-            };
+            };    // زر استلام 0.1 Test-Pi (App-to-User)
+    const claimBtn = document.createElement("button");
+    claimBtn.textContent = "Claim 0.1 Test-Pi";
+    claimBtn.style.cssText = "margin-left:8px;padding:8px 14px;background:#10b981;color:#fff;border:none;border-radius:8px;font-weight:600;cursor:pointer;";
+    btn.parentNode.insertBefore(claimBtn, btn.nextSibling);
+
+    claimBtn.onclick = async () => {
+      try {
+        claimBtn.disabled = true;
+        statusEl.textContent = "Sending 0.1 Test-Pi...";
+        const res = await postJson("/api/payments/a2u", { uid: auth.user.uid });
+        const data = await res.json();
+        if (res.ok && data.success) {
+          statusEl.textContent = "Sent! TXID: " + data.txid.slice(0, 8) + "...";
+        } else {
+          statusEl.textContent = "Error: " + (data.error || "Failed");
+        }
+      } catch (err) {
+        statusEl.textContent = "Request failed";
+      } finally {
+        claimBtn.disabled = false;
+      }
+    };
+
           } catch (e) {
             statusEl.textContent = "Auth failed: " + e.message;
           }
