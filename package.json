@@ -1,0 +1,7 @@
+{
+  "name": "alhana-mall-a2u",
+  "version": "1.0.0",
+  "dependencies": {
+    "pi-backend": "^0.1.3"
+  }
+}
