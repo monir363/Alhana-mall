@@ -1,0 +1,338 @@
+<!doctype html>
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0b1020">
+  <title>Pi Payment Support</title>
+  <link rel="icon" href="./logo.jpg" type="image/jpeg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+  <script src="https://sdk.minepi.com/pi-sdk.js"></script>
+
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: 0;
+      background: #0b1020;
+      color: #fff;
+      font-family: "Cairo", sans-serif;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+    header {
+      width: 100%;
+      background: rgba(11, 16, 32, .92);
+      backdrop-filter: blur(10px);
+      padding: 12px 20px;
+      border-bottom: 1px solid rgba(255,255,255,.1);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+    }
+    .user-info {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      min-width: 0;
+      flex: 1;
+    }
+    .user-avatar {
+      width: 44px;
+      height: 44px;
+      flex: 0 0 44px;
+      background: #4f86ff;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      color: #0b1020;
+      font-size: 18px;
+    }
+    .user-text { display: flex; flex-direction: column; min-width: 0; }
+    .username {
+      font-size: 16px;
+      font-weight: 800;
+      color: #facc15;
+      line-height: 1.3;
+      overflow-wrap: anywhere;
+    }
+    .status {
+      font-size: 11px;
+      opacity: .7;
+      overflow-wrap: anywhere;
+    }
+    .actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex: 0 0 auto;
+    }
+    button {
+      border: 0;
+      color: #fff;
+      font-family: inherit;
+      font-weight: 700;
+      cursor: pointer;
+      transition: transform .2s ease, opacity .2s ease;
+    }
+    button:active { transform: scale(.97); }
+    button:disabled { opacity: .5; cursor: not-allowed; }
+    .pay-btn {
+      background: linear-gradient(135deg, #4f86ff 0%, #3b82f6 100%);
+      padding: 11px 17px;
+      border-radius: 50px;
+      font-size: 14px;
+      box-shadow: 0 4px 15px rgba(59,130,246,.25);
+    }
+    .claim-btn {
+      background: #10b981;
+      padding: 10px 14px;
+      border-radius: 10px;
+      font-size: 12px;
+    }
+    main {
+      flex: 1;
+      min-height: 80vh;
+      padding: 100px 20px 40px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+    }
+    .support-card {
+      width: min(100%, 600px);
+      min-height: 100px;
+      background: rgba(255,255,255,.03);
+      border: 1px solid rgba(255,255,255,.08);
+      border-radius: 30px;
+      padding: 30px;
+    }
+    @media (max-width: 430px) {
+      header { padding: 10px 12px; gap: 8px; }
+      .user-info { gap: 8px; }
+      .user-avatar { width: 38px; height: 38px; flex-basis: 38px; }
+      .username { font-size: 13px; }
+      .status { font-size: 9px; max-width: 115px; }
+      .actions { gap: 6px; }
+      .pay-btn { padding: 10px 12px; font-size: 12px; }
+      .claim-btn { padding: 9px 10px; font-size: 10px; }
+    }
+  </style>
+</head>
+
+<body>
+  <header>
+    <div class="user-info">
+      <div class="user-avatar" id="userAvatar">?</div>
+      <div class="user-text">
+        <div id="usernameDisplay" class="username">Guest</div>
+        <div id="statusDisplay" class="status">Connecting...</div>
+      </div>
+    </div>
+
+    <div class="actions">
+      <button id="payBtn" class="pay-btn" type="button" disabled>
+        Support 1 Pi
+      </button>
+      <button id="claimBtn" class="claim-btn" type="button" disabled>
+        Claim 0.1 Test-Pi
+      </button>
+    </div>
+  </header>
+
+  <main>
+    <div class="support-card" aria-label="Pi Payment Support"></div>
+  </main>
+
+  <script>
+    (() => {
+      const userEl = document.getElementById("usernameDisplay");
+      const avatarEl = document.getElementById("userAvatar");
+      const statusEl = document.getElementById("statusDisplay");
+      const payBtn = document.getElementById("payBtn");
+      const claimBtn = document.getElementById("claimBtn");
+
+      let authenticatedUser = null;
+      let authResult = null;
+      let busy = false;
+
+      async function postJson(url, body) {
+        const response = await fetch(url, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(body || {})
+        });
+
+        const raw = await response.text();
+        let data;
+        try {
+          data = raw ? JSON.parse(raw) : {};
+        } catch {
+          data = { error: raw || "Invalid server response" };
+        }
+
+        return { ok: response.ok, status: response.status, data };
+      }
+
+      async function initPay() {
+        try {
+          statusEl.textContent = "Loading Pi SDK...";
+
+          if (!window.Pi || typeof window.Pi.init !== "function") {
+            throw new Error("Pi SDK not loaded. Open this app in Pi Browser.");
+          }
+
+          // Initialize the SDK once, and wait for it before authentication.
+          await window.Pi.init({ version: "2.0", sandbox: false });
+
+          statusEl.textContent = "Authenticating...";
+          authResult = await window.Pi.authenticate(
+            ["username", "payments"],
+            (incompletePayment) => {
+              console.warn("Incomplete Pi payment:", incompletePayment);
+            }
+          );
+
+          if (!authResult || !authResult.user || !authResult.user.username) {
+            throw new Error("Pi authentication returned no user.");
+          }
+
+          authenticatedUser = authResult.user;
+          const username = authenticatedUser.username;
+
+          userEl.textContent = username;
+          avatarEl.textContent = username.charAt(0).toUpperCase();
+          statusEl.textContent = "Ready";
+
+          payBtn.disabled = false;
+          claimBtn.disabled = false;
+        } catch (error) {
+          console.error("Pi initialization/authentication error:", error);
+          statusEl.textContent = "ERROR: " + (error.message || "Pi authentication failed");
+          payBtn.disabled = true;
+          claimBtn.disabled = true;
+        }
+      }
+
+      payBtn.addEventListener("click", async () => {
+        if (!authResult || busy) return;
+
+        try {
+          busy = true;
+          payBtn.disabled = true;
+          statusEl.textContent = "Creating payment...";
+
+          window.Pi.createPayment(
+            {
+              amount: 1,
+              memo: "Support Developer",
+              metadata: { kind: "support" }
+            },
+            {
+              onReadyForServerApproval: async (paymentId) => {
+                statusEl.textContent = "Approving payment...";
+                try {
+                  const result = await postJson("/api/payments/approve", {
+                    paymentId,
+                    accessToken: authResult.accessToken
+                  });
+                  if (!result.ok) {
+                    throw new Error(result.data.error || "Approval failed");
+                  }
+                  statusEl.textContent = "Payment approved";
+                } catch (error) {
+                  console.error("Payment approval error:", error);
+                  statusEl.textContent = "Approve failed: " + error.message;
+                }
+              },
+
+              onReadyForServerCompletion: async (paymentId, txid) => {
+                statusEl.textContent = "Completing payment...";
+                try {
+                  const result = await postJson("/api/payments/complete", {
+                    paymentId,
+                    txid,
+                    accessToken: authResult.accessToken
+                  });
+                  if (!result.ok) {
+                    throw new Error(result.data.error || "Completion failed");
+                  }
+                  statusEl.textContent = "Done! Thank you.";
+                } catch (error) {
+                  console.error("Payment completion error:", error);
+                  statusEl.textContent = "Complete failed: " + error.message;
+                } finally {
+                  busy = false;
+                  payBtn.disabled = false;
+                }
+              },
+
+              onCancel: () => {
+                statusEl.textContent = "Payment cancelled";
+                busy = false;
+                payBtn.disabled = false;
+              },
+
+              onError: (error) => {
+                console.error("Pi payment error:", error);
+                statusEl.textContent = "Payment error: " + (error.message || error);
+                busy = false;
+                payBtn.disabled = false;
+              }
+            }
+          );
+        } catch (error) {
+          console.error("Create payment error:", error);
+          statusEl.textContent = "Failed: " + (error.message || error);
+          busy = false;
+          payBtn.disabled = false;
+        }
+      });
+
+      claimBtn.addEventListener("click", async () => {
+        if (!authenticatedUser || busy) return;
+
+        try {
+          busy = true;
+          claimBtn.disabled = true;
+          statusEl.textContent = "Requesting 0.1 Test-Pi...";
+
+          const result = await postJson("/api/payments/a2u", {
+            uid: authenticatedUser.uid
+          });
+
+          if (!result.ok || !result.data.success) {
+            throw new Error(result.data.error || "Claim request failed");
+          }
+
+          const txid = result.data.txid || "";
+          statusEl.textContent = txid
+            ? "Sent! TXID: " + txid
+            : "Request accepted.";
+        } catch (error) {
+          console.error("Claim error:", error);
+          statusEl.textContent = "Claim failed: " + (error.message || error);
+        } finally {
+          busy = false;
+          claimBtn.disabled = false;
+        }
+      });
+
+      if (document.readyState === "loading") {
+        document.addEventListener("DOMContentLoaded", initPay, { once: true });
+      } else {
+        initPay();
+      }
+    })();
+  </script>
+</body>
+</html>
