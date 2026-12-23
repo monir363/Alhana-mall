@@ -327,7 +327,10 @@
         throw new Error("Pi authentication returned no user.");
       }
 
-      authenticatedUser = authResult.user;
+      authenticatedUser = authResult.user;console.log("AUTH CHECK:", {
+  hasUid: !!authenticatedUser.uid,
+  hasAccessToken: !!authResult.accessToken
+});
 
       if (incompleteRecoveryPromise) {
         await incompleteRecoveryPromise;
