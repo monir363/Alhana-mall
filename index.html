@@ -246,7 +246,14 @@
                     accessToken: authResult.accessToken
                   });
                   if (!result.ok) {
-                    throw new Error(result.data.error || "Approval failed");
+                    const errorInfo = result.data.error;
+
+const errorMessage =
+  typeof errorInfo === "string"
+    ? errorInfo
+    : JSON.stringify(errorInfo);
+
+throw new Error(errorMessage || "Claim request failed");
                   }
                   statusEl.textContent = "Payment approved";
                 } catch (error) {
