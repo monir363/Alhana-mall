@@ -1,0 +1,620 @@
+
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#10182d">
+<title>Alhana Mall | المتجر الإلكتروني</title>
+<link rel="icon" href="./logo.jpg" type="image/jpeg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+<script src="https://sdk.minepi.com/pi-sdk.js"></script>
+
+<style>
+*{box-sizing:border-box}
+:root{
+ --bg:#0b1224;--panel:#131f38;--gold:#e9bd62;
+ --text:#f8fafc;--muted:#9caec8;--blue:#477ef5;
+ --border:rgba(255,255,255,.09)
+}
+body{margin:0;background:var(--bg);color:var(--text);
+ font-family:Cairo,sans-serif}
+button,input{font-family:inherit}
+button{cursor:pointer}
+header{
+ position:sticky;top:0;z-index:20;
+ background:rgba(11,18,36,.96);backdrop-filter:blur(15px);
+ border-bottom:1px solid var(--border);
+ padding:12px 5%;display:flex;align-items:center;
+ justify-content:space-between;gap:15px
+}
+.brand{display:flex;align-items:center;gap:10px}
+.logo{
+ width:43px;height:43px;border-radius:13px;
+ display:grid;place-items:center;background:linear-gradient(135deg,#f2d18a,#b88735);
+ color:#17213a;font-weight:900;font-size:23px
+}
+.brand h1{font-size:19px;margin:0;color:var(--gold)}
+.brand small{display:block;color:var(--muted);font-size:10px}
+.header-actions{display:flex;align-items:center;gap:8px}
+.btn{
+ border:0;border-radius:12px;padding:10px 15px;
+ font-weight:800;font-size:12px
+}
+.gold{background:var(--gold);color:#17213a}
+.blue{background:var(--blue);color:white}
+.green{background:#0b9c70;color:white}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.user-status{
+ font-size:11px;color:var(--muted);
+ max-width:150px;overflow-wrap:anywhere
+}
+main{max-width:1200px;margin:auto;padding:25px 5%}
+.hero{
+ position:relative;overflow:hidden;
+ background:linear-gradient(120deg,#172849,#263c61);
+ border:1px solid rgba(233,189,98,.25);
+ border-radius:25px;padding:40px 30px;
+ min-height:230px;display:flex;align-items:center;
+ justify-content:space-between;gap:20px
+}
+.hero:after{
+ content:"✦";position:absolute;left:7%;top:-65px;
+ font-size:230px;color:rgba(233,189,98,.08)
+}
+.hero-content{position:relative;z-index:1;max-width:550px}
+.hero-tag{color:var(--gold);font-size:12px;font-weight:800}
+.hero h2{font-size:34px;margin:8px 0}
+.hero p{color:#c6d1e3;font-size:13px;line-height:2}
+.hero-icon{font-size:100px;position:relative;z-index:1}
+.search-area{margin:25px 0}
+.search{
+ width:100%;padding:15px 18px;border-radius:14px;
+ background:var(--panel);border:1px solid var(--border);
+ color:white;font-size:14px;outline:none
+}
+.search:focus{border-color:var(--gold)}
+.section-head{
+ display:flex;align-items:center;justify-content:space-between;
+ margin:28px 0 15px;gap:10px
+}
+.section-head h2{font-size:19px;margin:0}
+.section-head span{color:var(--muted);font-size:11px}
+.categories{display:flex;gap:9px;overflow-x:auto;padding-bottom:8px}
+.cat{
+ white-space:nowrap;background:var(--panel);
+ color:#cbd5e1;border:1px solid var(--border);
+ border-radius:30px;padding:9px 17px;font-size:12px
+}
+.cat.active{background:var(--gold);color:#17213a;border-color:var(--gold)}
+.products{
+ display:grid;grid-template-columns:repeat(4,minmax(0,1fr));
+ gap:15px
+}
+.product{
+ background:var(--panel);border:1px solid var(--border);
+ border-radius:17px;overflow:hidden;min-width:0
+}
+.product-visual{
+ height:145px;display:grid;place-items:center;
+ font-size:65px;
+ background:linear-gradient(145deg,#263a5b,#17243c)
+}
+.product-info{padding:13px}
+.product-info h3{font-size:13px;margin:0 0 7px}
+.product-info p{font-size:10px;color:var(--muted);margin:0 0 12px}
+.product-bottom{display:flex;justify-content:space-between;align-items:center;gap:5px}
+.price{color:var(--gold);font-size:13px;font-weight:800}
+.add{
+ background:#263d65;color:white;border:0;
+ border-radius:9px;padding:8px 11px;font-size:11px;font-weight:800
+}
+.empty{
+ grid-column:1/-1;text-align:center;
+ color:var(--muted);padding:35px
+}
+.cart-panel{
+ margin-top:28px;background:var(--panel);
+ border:1px solid var(--border);border-radius:18px;padding:18px
+}
+.cart-head{display:flex;justify-content:space-between;align-items:center}
+.cart-head h2{font-size:17px;margin:0}
+.cart-count{color:var(--gold);font-size:12px}
+.cart-item{
+ display:flex;justify-content:space-between;align-items:center;
+ gap:10px;padding:12px 0;border-bottom:1px solid var(--border);
+ font-size:12px
+}
+.cart-item button{background:none;color:#ff8c8c;border:0}
+.cart-total{
+ display:flex;justify-content:space-between;
+ padding-top:15px;font-weight:800
+}
+.cart-empty{color:var(--muted);font-size:12px;padding:15px 0}
+.payment-note{
+ margin-top:12px;padding:12px;border-radius:10px;
+ background:rgba(233,189,98,.08);
+ color:#d9c69e;font-size:11px;line-height:1.9
+}
+.support{
+ margin-top:28px;padding:22px;border-radius:18px;
+ background:linear-gradient(120deg,#192b4c,#17213a);
+ border:1px solid rgba(233,189,98,.2);
+ text-align:center
+}
+.support h2{color:var(--gold);font-size:19px}
+.support p{color:var(--muted);font-size:12px;line-height:2}
+footer{
+ text-align:center;color:#8190a8;font-size:10px;
+ padding:30px 10px;border-top:1px solid var(--border);margin-top:35px
+}
+@media(max-width:750px){
+ .products{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .hero{padding:25px 18px;min-height:190px}
+ .hero h2{font-size:25px}
+ .hero-icon{font-size:65px}
+ .user-status{display:none}
+}
+@media(max-width:420px){
+ header{padding:10px 3%}
+ .brand h1{font-size:15px}
+ .brand small{font-size:9px}
+ .header-actions{gap:5px}
+ .btn{padding:9px;font-size:10px}
+ main{padding:18px 4%}
+ .product-visual{height:115px}
+}
+</style>
+</head>
+
+<body>
+
+<header>
+ <div class="brand">
+  <div class="logo">A</div>
+  <div>
+   <h1>ALHANA MALL</h1>
+   <small>متجرك الإلكتروني</small>
+  </div>
+ </div>
+
+ <div class="header-actions">
+  <div class="user-status" id="statusDisplay">جاري الاتصال...</div>
+  <button class="btn blue" id="payBtn" disabled>Support 1 Pi</button>
+  <button class="btn green" id="claimBtn" disabled>Claim 0.1</button>
+ </div>
+</header>
+
+<main>
+
+ <section class="hero">
+  <div class="hero-content">
+   <div class="hero-tag">WELCOME TO ALHANA MALL</div>
+   <h2>مرحبا بك في عالم التسوق</h2>
+   <p>اكتشف منتجاتنا، تصفح الأقسام وأضف اختياراتك إلى سلة المشتريات.</p>
+   <button class="btn gold" onclick="document.getElementById('shop').scrollIntoView({behavior:'smooth'})">
+    اكتشف المتجر ←
+   </button>
+  </div>
+  <div class="hero-icon">🛍️</div>
+ </section>
+
+ <div class="search-area">
+  <input class="search" id="searchInput" placeholder="🔍 ابحث عن منتج..." type="search">
+ </div>
+
+ <section id="shop">
+  <div class="section-head">
+   <h2>تسوق حسب الأقسام</h2>
+   <span>ALHANA COLLECTION</span>
+  </div>
+  <div class="categories" id="categories">
+   <button class="cat active" data-category="all">الكل</button>
+   <button class="cat" data-category="fashion">الأزياء</button>
+   <button class="cat" data-category="electronics">الإلكترونيات</button>
+   <button class="cat" data-category="home">المنزل</button>
+   <button class="cat" data-category="accessories">الإكسسوارات</button>
+  </div>
+
+  <div class="section-head">
+   <h2>منتجاتنا</h2>
+   <span>اكتشف اختياراتنا</span>
+  </div>
+  <div class="products" id="products"></div>
+ </section>
+
+ <section class="cart-panel" id="cart">
+  <div class="cart-head">
+   <h2>🛒 سلة المشتريات</h2>
+   <span class="cart-count" id="cartCount">0 منتجات</span>
+  </div>
+  <div id="cartItems">
+   <div class="cart-empty">السلة فارغة، أضف بعض المنتجات للبدء.</div>
+  </div>
+  <div class="cart-total">
+   <span>المجموع التجريبي</span>
+   <span class="price" id="cartTotal">0 Pi</span>
+  </div>
+  <div class="payment-note">
+   هذه منتجات تجريبية لعرض تصميم المتجر. الأسعار والطلبات غير مفعلة للبيع حالياً.
+  </div>
+ </section>
+
+ <section class="support">
+  <h2>ادعم Alhana Mall 💜</h2>
+  <p>يمكنك دعم مشروعنا باستعمال نظام Pi Network.</p>
+  <button class="btn blue" id="supportBtn">Support 1 Pi</button>
+ </section>
+
+</main>
+
+<footer>
+ © 2026 ALHANA MALL — ALL RIGHTS RESERVED
+<br>
+Powered by Pi Network
+</footer>
+
+<script>
+(() => {
+"use strict";
+
+const userEl = document.getElementById("statusDisplay");
+const payBtn = document.getElementById("payBtn");
+const claimBtn = document.getElementById("claimBtn");
+const supportBtn = document.getElementById("supportBtn");
+
+let authenticatedUser = null;
+let authResult = null;
+let busy = false;
+let recoveryFailed = false;
+let incompleteRecoveryPromise = null;
+
+const products = [
+ {id:1,name:"ساعة أنيقة",category:"accessories",price:15,icon:"⌚",desc:"تصميم عصري وأنيق"},
+ {id:2,name:"حقيبة عصرية",category:"fashion",price:25,icon:"👜",desc:"أناقة تناسب كل يوم"},
+ {id:3,name:"سماعات لاسلكية",category:"electronics",price:20,icon:"🎧",desc:"استمتع بصوت واضح"},
+ {id:4,name:"نظارات شمسية",category:"accessories",price:12,icon:"🕶️",desc:"إطلالة مميزة"},
+ {id:5,name:"حذاء رياضي",category:"fashion",price:30,icon:"👟",desc:"راحة وأناقة"},
+ {id:6,name:"مصباح منزلي",category:"home",price:18,icon:"💡",desc:"إضاءة جميلة لمنزلك"},
+ {id:7,name:"هاتف ذكي",category:"electronics",price:100,icon:"📱",desc:"تقنية في متناولك"},
+ {id:8,name:"ديكور منزلي",category:"home",price:22,icon:"🏺",desc:"لمسة جمالية لمنزلك"}
+];
+
+let cart = [];
+let activeCategory = "all";
+
+function renderProducts(){
+ const search = document.getElementById("searchInput").value.toLowerCase();
+ const filtered = products.filter(p =>
+  (activeCategory === "all" || p.category === activeCategory) &&
+  p.name.toLowerCase().includes(search)
+ );
+
+ const container = document.getElementById("products");
+ container.innerHTML = "";
+
+ if(!filtered.length){
+  container.innerHTML = '<div class="empty">لا توجد منتجات مطابقة للبحث.</div>';
+  return;
+ }
+
+ filtered.forEach(p => {
+  const card = document.createElement("article");
+  card.className = "product";
+  card.innerHTML = `
+   <div class="product-visual">${p.icon}</div>
+   <div class="product-info">
+    <h3>${p.name}</h3>
+    <p>${p.desc}</p>
+    <div class="product-bottom">
+     <span class="price">${p.price} Pi</span>
+     <button class="add" data-id="${p.id}">أضف للسلة +</button>
+    </div>
+   </div>`;
+  container.appendChild(card);
+ });
+}
+
+function renderCart(){
+ const container = document.getElementById("cartItems");
+ const total = cart.reduce((sum,item) => sum + item.price * item.qty,0);
+ document.getElementById("cartCount").textContent =
+  cart.reduce((sum,item) => sum + item.qty,0) + " منتجات";
+ document.getElementById("cartTotal").textContent = total + " Pi";
+
+ if(!cart.length){
+  container.innerHTML = '<div class="cart-empty">السلة فارغة، أضف بعض المنتجات للبدء.</div>';
+  return;
+ }
+
+ container.innerHTML = "";
+ cart.forEach(item => {
+  const row = document.createElement("div");
+  row.className = "cart-item";
+
+  const name = document.createElement("span");
+  name.textContent = item.name + " × " + item.qty;
+
+  const price = document.createElement("strong");
+  price.textContent = (item.price * item.qty) + " Pi";
+
+  const remove = document.createElement("button");
+  remove.textContent = "حذف";
+  remove.addEventListener("click",() => {
+   cart = cart.filter(p => p.id !== item.id);
+   renderCart();
+  });
+
+  row.append(name,price,remove);
+  container.appendChild(row);
+ });
+}
+
+document.getElementById("products").addEventListener("click",e => {
+ const btn = e.target.closest("[data-id]");
+ if(!btn) return;
+
+ const product = products.find(p => p.id === Number(btn.dataset.id));
+ if(!product) return;
+
+ const existing = cart.find(p => p.id === product.id);
+ if(existing) existing.qty++;
+ else cart.push({...product,qty:1});
+
+ renderCart();
+});
+
+document.getElementById("searchInput").addEventListener("input",renderProducts);
+
+document.getElementById("categories").addEventListener("click",e => {
+ const btn = e.target.closest("[data-category]");
+ if(!btn) return;
+
+ activeCategory = btn.dataset.category;
+ document.querySelectorAll(".cat").forEach(b =>
+  b.classList.toggle("active",b === btn)
+ );
+ renderProducts();
+});
+
+async function postJson(url,body){
+ const response = await fetch(url,{
+  method:"POST",
+  headers:{"Content-Type":"application/json"},
+  body:JSON.stringify(body || {})
+ });
+
+ const raw = await response.text();
+ let data;
+
+ try{data = raw ? JSON.parse(raw) : {};}
+ catch{data = {error:raw || "Invalid server response"};}
+
+ return {ok:response.ok,status:response.status,data};
+}
+
+function errorMessage(error){
+ if(!error) return "Unknown error";
+ if(typeof error === "string") return error;
+ if(error.message) return error.message;
+ try{return JSON.stringify(error);}
+ catch{return String(error);}
+}
+
+function setButtons(){
+ payBtn.disabled = !authResult || busy;
+ supportBtn.disabled = !authResult || busy;
+ claimBtn.disabled = !authenticatedUser ||
+  !authResult?.accessToken ||
+  !authenticatedUser?.uid ||
+  busy || recoveryFailed;
+}
+
+function onIncompletePaymentFound(payment){
+ console.warn("Incomplete Pi payment:",payment);
+
+ incompleteRecoveryPromise = (async()=>{
+  try{
+   if(!payment || !payment.identifier){
+    throw new Error("Incomplete payment has no identifier.");
+   }
+
+   if(payment.status?.developer_completed){
+    userEl.textContent = "Previous payment already completed.";
+    return;
+   }
+
+   const txid = payment.transaction?.txid;
+   if(!txid){
+    throw new Error("Incomplete payment has no transaction ID.");
+   }
+
+   userEl.textContent = "Recovering previous payment...";
+
+   const result = await postJson("/api/payments/complete",{
+    paymentId:payment.identifier,
+    txid:txid
+   });
+
+   if(!result.ok){
+    throw new Error(result.data.error || "Recovery failed");
+   }
+
+   recoveryFailed = false;
+   userEl.textContent = "Previous payment recovered.";
+
+  }catch(error){
+   recoveryFailed = true;
+   console.error("Recovery error:",error);
+   userEl.textContent = "Recovery failed: " + errorMessage(error);
+  }
+ })();
+
+ return incompleteRecoveryPromise;
+}
+
+async function initPay(){
+ try{
+  userEl.textContent = "Loading Pi SDK...";
+
+  if(!window.Pi || typeof window.Pi.init !== "function"){
+   throw new Error("Please open this app in Pi Browser.");
+  }
+
+  await window.Pi.init({
+   version:"2.0",
+   sandbox:true
+  });
+
+  userEl.textContent = "Authenticating...";
+
+  authResult = await window.Pi.authenticate(
+   ["username","payments","wallet_address"],
+   onIncompletePaymentFound
+  );
+
+  if(!authResult?.user?.username){
+   throw new Error("Pi authentication returned no user.");
+  }
+
+  authenticatedUser = authResult.user;
+
+  if(incompleteRecoveryPromise){
+   await incompleteRecoveryPromise;
+  }
+
+  userEl.textContent = "مرحباً " + authenticatedUser.username;
+  setButtons();
+
+ }catch(error){
+  console.error("Pi authentication error:",error);
+  userEl.textContent = "Pi: " + errorMessage(error);
+  setButtons();
+ }
+}
+
+async function supportPayment(){
+ if(!authResult || busy) return;
+
+ try{
+  busy = true;
+  setButtons();
+  userEl.textContent = "Creating payment...";
+
+  window.Pi.createPayment({
+   amount:1,
+   memo:"Support Alhana Mall",
+   metadata:{
+    kind:"support",
+    app:"Alhana Mall"
+   }
+  },{
+   onReadyForServerApproval:async(paymentId)=>{
+    userEl.textContent = "Approving payment...";
+    try{
+     const result = await postJson("/api/payments/approve",{
+      paymentId,
+      accessToken:authResult.accessToken
+     });
+     if(!result.ok){
+      throw new Error(result.data.error || "Approval failed");
+     }
+     userEl.textContent = "Payment approved.";
+    }catch(error){
+     console.error("Approval error:",error);
+     userEl.textContent = "Approve failed: " + errorMessage(error);
+    }
+   },
+
+   onReadyForServerCompletion:async(paymentId,txid)=>{
+    userEl.textContent = "Completing payment...";
+    try{
+     const result = await postJson("/api/payments/complete",{
+      paymentId,
+      txid,
+      accessToken:authResult.accessToken
+     });
+     if(!result.ok){
+      throw new Error(result.data.error || "Completion failed");
+     }
+     userEl.textContent = "Done! Thank you for your support.";
+    }catch(error){
+     console.error("Completion error:",error);
+     userEl.textContent = "Complete failed: " + errorMessage(error);
+    }finally{
+     busy = false;
+     setButtons();
+    }
+   },
+
+   onCancel:()=>{
+    userEl.textContent = "Payment cancelled.";
+    busy = false;
+    setButtons();
+   },
+
+   onError:(error,payment)=>{
+    console.error("Pi payment error:",error,payment);
+    userEl.textContent = "Payment error: " + errorMessage(error);
+    busy = false;
+    setButtons();
+   }
+  });
+
+ }catch(error){
+  console.error("Create payment error:",error);
+  userEl.textContent = "Failed: " + errorMessage(error);
+  busy = false;
+  setButtons();
+ }
+}
+
+payBtn.addEventListener("click",supportPayment);
+supportBtn.addEventListener("click",supportPayment);
+
+claimBtn.addEventListener("click",async()=>{
+ if(!authenticatedUser || !authResult ||
+    !authenticatedUser.uid || !authResult.accessToken ||
+    busy || recoveryFailed) return;
+
+ try{
+  busy = true;
+  setButtons();
+  userEl.textContent = "Requesting 0.1 Test-Pi...";
+
+  const result = await postJson("/api/payments/a2u",{
+   uid:authenticatedUser.uid,
+   accessToken:authResult.accessToken
+  });
+
+  if(!result.ok || !result.data.success){
+   const error = result.data.error || "Unknown error";
+   const missing = Array.isArray(result.data.missing)
+    ? result.data.missing.join(", ") : "";
+   throw new Error(error + (missing ? " | Missing: " + missing : ""));
+  }
+
+  const txid = result.data.txid || "";
+  userEl.textContent = txid
+   ? "Sent! TXID: " + txid
+   : "Request accepted.";
+
+ }catch(error){
+  console.error("Claim error:",error);
+  userEl.textContent = "Claim failed: " + errorMessage(error);
+ }finally{
+  busy = false;
+  setButtons();
+ }
+});
+
+renderProducts();
+renderCart();
+initPay();
+
+})();
+</script>
+</body>
+</html>
