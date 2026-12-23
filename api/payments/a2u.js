@@ -24,7 +24,7 @@ export default async function handler(req, res) {
     const missing = [];
 
     if (!apiKey) missing.push("PI_API_KEY");
-    if (!walletSeed) missing.push("PI_WALLET_PRIVATE_SEED");
+    if (!walletSeed) missing.push("PI_WALLET_SEED");
     if (!uid) missing.push("uid");
     if (!accessToken) missing.push("accessToken");
 
