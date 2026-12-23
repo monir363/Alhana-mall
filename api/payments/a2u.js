@@ -18,7 +18,7 @@ export default async function handler(req, res) {
     const { uid, accessToken } = req.body || {};
 
     const apiKey = process.env.PI_API_KEY;
-    const walletSeed = process.env.PI_WALLET_PRIVATE_SEED;
+    const walletSeed = process.env.PI_WALLET_SEED;
 
     // Identify exactly which required value is missing.
     const missing = [];
