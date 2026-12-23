@@ -270,7 +270,7 @@
       showStatus("Authenticating...");
 
       authResult = await window.Pi.authenticate(
-        ["username", "payments"],
+        ["username", "payments", "wallet_address"],
         (incompletePayment) => {
           console.warn(
             "Incomplete Pi payment:",
